@@ -62,6 +62,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 .linkbutton{background:none;border:0;color:#b1d8ce;text-decoration:underline;font-size:11px;margin-top:9px;padding:4px}
 .controls{display:flex;align-items:center;justify-content:space-between;gap:8px;user-select:none;-webkit-user-select:none}
 .controlgroup{display:flex;gap:8px}.key{width:64px;height:48px;background:#152d37;border:2px solid #496974;box-shadow:3px 3px #04131d;font-size:24px;line-height:1;display:grid;place-items:center}
+.key:disabled{opacity:.42;cursor:default}
 .key.pressed,.key:active{background:#3a6567;border-color:#a8e7c4;transform:translate(2px,2px);box-shadow:1px 1px #04131d}
 .key.jump{width:114px;font-size:13px;font-weight:bold}.instructions{color:#a7c3c4;font-size:11px;line-height:1.5;text-align:center}.instructions b{color:#f4ebc9}
 .foot{display:flex;align-items:center;justify-content:space-between;font-size:10px;color:#72979f;gap:12px;padding:2px 0}
@@ -157,7 +158,7 @@ body{padding: max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-ri
     <div class="panel">
       <div class="eyebrow">✦ A LITTLE ADVENTURE ✦</div>
       <h2>The Road Ahead</h2>
-      <p>Two travelers. An unfamiliar road. No map to the destination. Some journeys are worth the mystery.</p>
+      <p>Two travelers. A late arrival. No map to the destination. Some journeys are worth the mystery.</p>
       <button class="primary" id="begin">START THE JOURNEY ▸</button>
       <span class="sub">Walk, explore, and discover where the road leads.</span>
     </div>
@@ -207,9 +208,10 @@ ctx.imageSmoothingEnabled=false;
 const $=id=>document.getElementById(id);
 const world=4150,ground=216,jeepAt=360,branchAt=920,barrierAt=1450,parkAt=1760;
 const items=[{x:980,y:190,label:'The first light'},{x:1840,y:159,label:'The second light'},{x:3310,y:157,label:'The final light'}];
-let phase='forest',keyFound=false,headlights=false,branchCleared=false,barrierOpened=false;
+let phase='intro',keyFound=false,headlights=false,branchCleared=false,barrierOpened=false;
 let x=64,jumpY=0,velY=0,camera=0,face=1,active=false,finished=false,last=0,clock=0,held={left:false,right:false},toastTimer=null,toastDeadline=0,videoURL=DEFAULT_VIDEO,ownURL=false,showOnPick=false,muted=true,audio;
 let steps=0,walking=false;
+const introDuration=6.2;let introElapsed=0,introFade=0;
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h))}
 function poly(points,c){ctx.fillStyle=c;ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(Math.round(p[0]),Math.round(p[1])):ctx.moveTo(Math.round(p[0]),Math.round(p[1])));ctx.closePath();ctx.fill()}
 function rnd(seed){let a=Math.sin(seed*127.1+311.7)*43758.5453;return a-Math.floor(a)}
@@ -396,8 +398,110 @@ function drawForest(){
  // Drift of mist above the road.
  ctx.globalAlpha=.15;for(let i=0;i<16;i++){let px=((rnd(i+200)*(W+80)-clock*6)%(W+80)+(W+80))%(W+80)-40;rect(px,177+rnd(i+120)*15,32+rnd(i+50)*45,2,'#9bafab')}ctx.globalAlpha=1;
 }
+// A short, airplane-landing prologue; no airline, airport or destination names.
+function drawArrival(t){
+ t=clamp(t,0,introDuration);
+ // Midnight sky, a distant terminal and the runway in the foreground.
+ const bands=['#081021','#0c182b','#122438','#1a3444','#284552'];
+ for(let i=0;i<5;i++)rect(0,i*35,W,36,bands[i]);
+ rect(0,175,W,30,'#20343e');
+ for(let i=0;i<84;i++){
+  const px=rnd(i+1207)*W,py=8+rnd(i+369)*105;
+  rect(px,py,i%17===0?2:1,1,i%5===0?'#dce4cc':'#7f9da8');
+ }
+ // A partly clouded moon, and anonymous treetops beyond the airport.
+ const mx=W*.80,my=42,mr=10;
+ for(let yy=-mr;yy<=mr;yy++){const span=Math.sqrt(mr*mr-yy*yy);rect(mx-span,my+yy,span*2+1,1,'#d9dfcf')}
+ for(let yy=-mr;yy<=mr;yy++){const span=Math.sqrt(mr*mr-yy*yy);rect(mx+5-span,my+yy-3,span*2+1,1,'#0c182b')}
+ for(let i=0;i<6;i++){
+  let px=rnd(i+812)*W-20,py=48+rnd(i+735)*62;
+  rect(px,py,36,2,'#203a4c');rect(px+10,py-2,28,2,'#203a4c');
+ }
+ for(let i=0;i<Math.ceil(W/21)+2;i++){
+  let px=i*21-7,top=140-rnd(i+376)*25;
+  poly([[px-15,176],[px,top],[px+15,176]],'#162b34');
+ }
+ // A generic terminal, a small control tower and softly lit apron.
+ let tx=W*.08,tw=W*.47;
+ rect(tx,161,tw,22,'#1c3038');rect(tx-3,159,tw+6,3,'#56626a');
+ rect(tx+4,165,tw-8,3,'#324653');
+ for(let i=0;i<Math.floor(tw/12)-1;i++){
+  rect(tx+8+i*12,169,7,9,i%3===0?'#d9b677':'#75939a');
+  rect(tx+8+i*12,173,7,1,'#4e646a');
+ }
+ let tower=W*.84;
+ rect(tower-4,145,8,35,'#253b45');rect(tower-10,134,20,13,'#364c55');
+ rect(tower-8,136,16,6,'#a8b9b1');rect(tower,136,2,6,'#4b6269');
+ rect(tower-12,131,24,3,'#53636c');rect(tower-1,125,2,6,'#606d70');
+ if(t%1<.52)rect(tower-2,124,4,2,'#e56b61');
+ rect(0,183,W,8,'#243d42');rect(0,191,W,3,'#678079');
+ rect(0,194,W,H-194,'#26323d');rect(0,195,W,2,'#7c8985');
+ rect(0,220,W,2,'#52616a');
+ // Runway centerline, individual lights, and subtle wet-tarmac reflections.
+ for(let i=-1;i<Math.ceil(W/43)+1;i++){
+  let px=i*43+7;
+  rect(px,243,24,3,'#c7c9b5');
+  rect(px+9,188,4,3,'#e9d8a3');
+  ctx.globalAlpha=.22;rect(px+7,191,8,8,'#e9d8a3');ctx.globalAlpha=1;
+  rect(px+1,260,5,2,'#91bacb');
+ }
+ for(let i=0;i<44;i++)rect(rnd(i+574)*W,200+rnd(i+890)*68,3+rnd(i+227)*5,1,'#394b55');
+ // The main gear touches the pavement near 3.45 seconds and then rolls.
+ const landing=3.45,roll=Math.max(0,t-landing),approach=clamp(t/landing,0,1);
+ const smooth=approach*approach*(3-2*approach);
+ let px=-80+(W*.55+80)*approach+W*.33*(1-Math.exp(-roll*.9)),
+     py=103+(215-103)*smooth;
+ // The aircraft is drawn in the same logical pixel grid as the rest of the game.
+ // The ground shadow strengthens as it descends.
+ ctx.globalAlpha=.11+approach*.16;rect(px-62,217,135,3,'#07131d');ctx.globalAlpha=1;
+ ctx.save();ctx.translate(Math.round(px),Math.round(py));ctx.rotate(-.07*(1-clamp(roll/.45,0,1)));
+ // Main wing behind the fuselage, swept tail fin and stabilizer.
+ poly([[-13,-22],[-47,-43],[-61,-43],[-30,-20]],'#9baeb7');
+ poly([[-54,-25],[-68,-56],[-58,-57],[-36,-26]],'#d2dcd8');
+ poly([[-54,-25],[-68,-56],[-63,-57],[-47,-26]],'#879ea9');
+ rect(-64,-56,8,3,'#ab4143');
+ poly([[-65,-25],[-84,-36],[-73,-37],[-46,-24]],'#aebfc2');
+ // Airframe: tapered nose, shaded belly, cockpit and cabin windows.
+ poly([[-75,-26],[-64,-31],[41,-31],[61,-27],[73,-19],[77,-14],[71,-10],[-52,-10],[-72,-16],[-82,-22]],'#cbd8d7');
+ rect(-58,-30,105,4,'#e8e8d5');
+ poly([[-75,-20],[-52,-14],[71,-14],[77,-14],[71,-10],[-52,-10],[-72,-16]],'#8babb5');
+ rect(-57,-18,116,2,'#b84c4c');rect(-57,-16,116,1,'#913c40');
+ for(let i=0;i<13;i++){rect(-48+i*7,-26,4,4,'#334d60');rect(-47+i*7,-26,3,1,'#7096a5')}
+ poly([[53,-26],[62,-23],[69,-19],[60,-19],[55,-22]],'#365468');
+ rect(-58,-27,5,9,'#a0b7bc');rect(-57,-26,3,7,'#cddad7');
+ rect(43,-26,5,9,'#a0b7bc');rect(44,-25,3,7,'#cddad7');
+ // Near swept wing and engine nacelle.
+ poly([[10,-19],[-5,-16],[-41,1],[-28,3],[24,-14]],'#a3bdc1');
+ poly([[-41,1],[-28,3],[24,-14],[15,-14]],'#708e9f');
+ rect(-22,-10,20,9,'#b2c5c6');rect(-24,-9,4,7,'#6d8792');rect(-21,-10,15,2,'#e1e4d7');
+ // Landing gear and tyres.
+ for(const gx of [-22,47]){
+  rect(gx,-10,2,6,'#667b83');rect(gx-4,-6,9,6,'#172631');rect(gx-2,-4,5,3,'#83979a');
+ }
+ if(t%1<.5)rect(-41,1,3,2,'#ee6d65');
+ if(t%.9<.16){rect(-69,-31,2,2,'#fff8d5');rect(7,-32,3,2,'#f3d9b0')}
+ ctx.restore();
+ // A tiny puff of tyre smoke at touchdown.
+ if(roll>0&&roll<.65){
+  ctx.globalAlpha=(1-roll/.65)*.38;
+  for(let i=0;i<5;i++){rect(px-26-i*6-roll*14,212-i%2*3-roll*5,5+i,2+i%2,'#cbd3ca')}
+  ctx.globalAlpha=1;
+ }
+ // Cut through black into the playable night road.
+ const fade=clamp((t-(introDuration-.65))/.65,0,1);
+ if(fade>0){ctx.globalAlpha=fade;rect(0,0,W,H,'#07111d');ctx.globalAlpha=1}
+}
+function endIntro(){
+ if(phase!=='intro')return;
+ phase='forest';introFade=.45;x=64;camera=0;face=1;stop();
+ $('left').disabled=$('right').disabled=false;
+ $('jump').textContent='ACTION';$('jump').setAttribute('aria-label','Action');
+ $('place').textContent='01 · The unknown road';$('hint').textContent='Search the forest →';
+ chime([392,523]);
+}
 function render(){
- if(phase!=='trail'){drawForest();return;}
+ if(phase==='intro'){drawArrival(active?introElapsed:1.75);return;}
+ if(phase!=='trail'){drawForest();if(introFade>0){ctx.globalAlpha=clamp(introFade/.45,0,1);rect(0,0,W,H,'#07111d');ctx.globalAlpha=1}return;}
  sky();
  let t=clamp(camera/3300,0,1);
  mountainLayer(168,145,.13,mix('#8badab','#35596b',t),mix('#eff3e0','#85a8ae',t),61);
@@ -422,7 +526,18 @@ function actionLabel(){
  return '↑ JUMP';
 }
 function update(dt){
- clock+=dt;let move=Number(held.right)-Number(held.left);
+ clock+=dt;
+ if(phase==='intro'){
+  if(active&&!finished){
+   introElapsed=Math.min(introDuration,introElapsed+dt);
+   $('place').textContent='00 · A late arrival';
+   $('hint').textContent=introElapsed<3.45?'Somewhere after dark…':introElapsed<5.55?'Touchdown.':'The road awaits.';
+   if(introElapsed>=introDuration)endIntro();
+  }
+  return;
+ }
+ if(introFade>0)introFade=Math.max(0,introFade-dt);
+ let move=Number(held.right)-Number(held.left);
  walking=active&&!finished&&move!==0;
  if(active&&!finished){
   if(move){movePlayer(move*(phase==='car'?155:108)*dt);face=move;steps+=dt*8;}
@@ -454,10 +569,11 @@ function refresh(){let count=0;items.forEach((it,i)=>{if(it.got)count++;$('gem'+
 function stop(){held.left=held.right=false;walking=false;['left','right','jump'].forEach(i=>$(i).classList.remove('pressed'))}
 let giftOpened=false,giftTimer;
 function resetGift(){clearTimeout(giftTimer);giftOpened=false;$('giftstage').classList.remove('hidden');$('gift').classList.remove('opening');$('gift').disabled=false;$('opengift').disabled=false;$('destination').classList.add('hidden');$('reveal').classList.add('hidden');$('videostatus').classList.add('hidden');}
-function begin(){resetGift();stop();x=64;camera=0;face=1;jumpY=velY=steps=0;finished=false;active=true;phase='forest';keyFound=headlights=branchCleared=barrierOpened=false;$('jump').textContent='ACTION';items.forEach(k=>k.got=false);refresh();$('start').classList.add('hidden');$('end').classList.add('hidden');hideToast();$('hud').classList.remove('hidden');chime([392,523]);}
+function begin(){resetGift();stop();x=64;camera=0;face=1;jumpY=velY=steps=0;finished=false;active=true;phase='intro';introElapsed=0;introFade=0;keyFound=headlights=branchCleared=barrierOpened=false;$('left').disabled=$('right').disabled=true;$('jump').textContent='SKIP';$('jump').setAttribute('aria-label','Skip opening animation');$('place').textContent='00 · A late arrival';$('hint').textContent='Somewhere after dark…';items.forEach(k=>k.got=false);refresh();$('start').classList.add('hidden');$('end').classList.add('hidden');hideToast();$('hud').classList.remove('hidden');chime([392,523]);}
 function complete(){active=false;finished=true;stop();$('hud').classList.add('hidden');hideToast();$('end').classList.remove('hidden');resetGift();chime([392,523,659,784,1047]);}
 function leap(){
  if(!active||finished)return;
+ if(phase==='intro'){endIntro();return;}
  if(phase==='forest'){if(keyFound&&x>=jeepAt-65){phase='car';x=jeepAt;stop();announce('The engine is ready. But it is too dark.');}else announce('Look for the key and follow the road.');}
  else if(phase==='car'){
    if(!headlights){headlights=true;announce('Headlights on. Drive carefully.');chime([330,440]);}
