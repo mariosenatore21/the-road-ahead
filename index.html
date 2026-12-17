@@ -67,7 +67,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 .foot{display:flex;align-items:center;justify-content:space-between;font-size:10px;color:#72979f;gap:12px;padding:2px 0}
 video{width:100%;height:100%;display:block;background:#000;object-fit:contain;position:absolute;inset:0}
 .videotop{position:absolute;top:8px;left:8px;z-index:3}
-.toast{position:absolute;bottom:15%;left:50%;transform:translateX(-50%);background:#0b2637ed;border:1px solid #b4e8c1;color:#e2ffe2;text-align:center;font-size:clamp(10px,1.5vw,15px);padding:9px 13px;white-space:nowrap;pointer-events:none}
+.toast{position:absolute;top:24%;bottom:auto;left:50%;transform:translateX(-50%);background:#0b2637ed;border:1px solid #b4e8c1;color:#e2ffe2;text-align:center;font-size:clamp(10px,1.5vw,15px);padding:9px 13px;white-space:nowrap;pointer-events:none}
 @media(max-width:600px){.shell{gap:9px}.brandmark{width:32px;height:32px}.brand small{display:none}.top{padding-bottom:3px}.iconbtn{padding:7px;font-size:11px;min-height:32px}.key{width:55px;height:46px}.key.jump{width:75px}.instructions{font-size:9px}.foot{font-size:9px}.panel{padding:10px 12px}.panel p{margin:7px auto;line-height:1.3}.panel h2{font-size:clamp(20px,5.3vw,34px)}.eyebrow{margin-bottom:5px}.primary{padding:8px 13px}.sub{margin-top:7px}.progress{font-size:10px}.gem{font-size:15px}}
 @media(max-width:390px){.brand h1{font-size:12px}.topactions{gap:4px}.hint{max-width:43%}.instructions{max-width:110px}.foot{font-size:8px}}
 
@@ -112,7 +112,7 @@ body{padding: max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-ri
  .controlgroup{gap:8px;min-width:0}
  .key{flex:1;width:auto;height:clamp(65px,10svh,86px);font-size:30px}
  .key.jump{flex:1;width:100%;height:100%;font-size:clamp(14px,4vw,21px)}
- .toast{font-size:11px;max-width:94%;white-space:normal;bottom:15%;text-align:center}
+ .toast{font-size:11px;max-width:94%;white-space:normal;top:30%;bottom:auto;text-align:center}
 }
 @media (orientation:landscape) and (max-height:530px){
  body{padding:max(4px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));min-height:100svh}
@@ -138,7 +138,7 @@ body{padding: max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-ri
  .final-destination .destination{font-size:clamp(28px,10svh,48px)}
  .final-destination .year{font-size:clamp(20px,7svh,34px)}
  .final-destination .stars{font-size:12px}
- .toast{max-width:94%;white-space:normal;font-size:10px}
+ .toast{max-width:94%;white-space:normal;font-size:10px;top:25%;bottom:auto}
 }
 
 </style>
@@ -208,7 +208,7 @@ const $=id=>document.getElementById(id);
 const world=4150,ground=216,jeepAt=360,branchAt=920,barrierAt=1450,parkAt=1760;
 const items=[{x:980,y:190,label:'The first light'},{x:1840,y:159,label:'The second light'},{x:3310,y:157,label:'The final light'}];
 let phase='forest',keyFound=false,headlights=false,branchCleared=false,barrierOpened=false;
-let x=64,jumpY=0,velY=0,camera=0,face=1,active=false,finished=false,last=0,clock=0,held={left:false,right:false},toastTime=0,videoURL=DEFAULT_VIDEO,ownURL=false,showOnPick=false,muted=true,audio;
+let x=64,jumpY=0,velY=0,camera=0,face=1,active=false,finished=false,last=0,clock=0,held={left:false,right:false},toastTimer=null,toastDeadline=0,videoURL=DEFAULT_VIDEO,ownURL=false,showOnPick=false,muted=true,audio;
 let steps=0,walking=false;
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h))}
 function poly(points,c){ctx.fillStyle=c;ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(Math.round(p[0]),Math.round(p[1])):ctx.moveTo(Math.round(p[0]),Math.round(p[1])));ctx.closePath();ctx.fill()}
@@ -441,20 +441,21 @@ function update(dt){
    const count=items.filter(k=>k.got).length;
    $('place').textContent=x<650?'03 · The green valley':x<1350?'04 · Beyond the falls':x<2350?'05 · The black shore':x<2900?'06 · A quiet trail':'07 · The lights above';
    $('hint').textContent=items.some(k=>!k.got&&k.y<180&&Math.abs(x-k.x)<65)?'Jump to reach the light ↑':count===3?'Follow the path to the house →':'Collect three lights';
-   if(x>=3820){if(count===3){complete()}else if(toastTime<=0){announce('You still need '+(3-count)+' lights. Go back!')}}
+   if(x>=3820){if(count===3){complete()}else $('hint').textContent='You still need '+(3-count)+' lights. Go back!'}
   }
   $('jump').textContent=actionLabel();$('jump').setAttribute('aria-label',actionLabel());
  }
- if(toastTime>0){toastTime-=dt;if(toastTime<=0)$('toast').classList.add('hidden')}
+ if(toastDeadline&&Date.now()>=toastDeadline)hideToast()
 }
 function tick(t){let dt=Math.min(.045,(t-last)/1000||.016);last=t;update(dt);render();requestAnimationFrame(tick)}
-function announce(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');toastTime=2.8}
+function hideToast(){if(toastTimer!==null)clearTimeout(toastTimer);toastTimer=null;toastDeadline=0;$('toast').classList.add('hidden')}
+function announce(msg){hideToast();$('toast').textContent=msg;$('toast').classList.remove('hidden');toastDeadline=Date.now()+1150;toastTimer=setTimeout(hideToast,1150)}
 function refresh(){let count=0;items.forEach((it,i)=>{if(it.got)count++;$('gem'+i).classList.toggle('on',!!it.got)});$('counter').textContent=count+'/3'}
 function stop(){held.left=held.right=false;walking=false;['left','right','jump'].forEach(i=>$(i).classList.remove('pressed'))}
 let giftOpened=false,giftTimer;
 function resetGift(){clearTimeout(giftTimer);giftOpened=false;$('giftstage').classList.remove('hidden');$('gift').classList.remove('opening');$('gift').disabled=false;$('opengift').disabled=false;$('destination').classList.add('hidden');$('reveal').classList.add('hidden');$('videostatus').classList.add('hidden');}
-function begin(){resetGift();stop();x=64;camera=0;face=1;jumpY=velY=steps=0;finished=false;active=true;phase='forest';keyFound=headlights=branchCleared=barrierOpened=false;$('jump').textContent='ACTION';items.forEach(k=>k.got=false);refresh();$('start').classList.add('hidden');$('end').classList.add('hidden');$('toast').classList.add('hidden');toastTime=0;$('hud').classList.remove('hidden');chime([392,523]);}
-function complete(){active=false;finished=true;stop();$('hud').classList.add('hidden');$('toast').classList.add('hidden');$('end').classList.remove('hidden');resetGift();chime([392,523,659,784,1047]);}
+function begin(){resetGift();stop();x=64;camera=0;face=1;jumpY=velY=steps=0;finished=false;active=true;phase='forest';keyFound=headlights=branchCleared=barrierOpened=false;$('jump').textContent='ACTION';items.forEach(k=>k.got=false);refresh();$('start').classList.add('hidden');$('end').classList.add('hidden');hideToast();$('hud').classList.remove('hidden');chime([392,523]);}
+function complete(){active=false;finished=true;stop();$('hud').classList.add('hidden');hideToast();$('end').classList.remove('hidden');resetGift();chime([392,523,659,784,1047]);}
 function leap(){
  if(!active||finished)return;
  if(phase==='forest'){if(keyFound&&x>=jeepAt-65){phase='car';x=jeepAt;stop();announce('The engine is ready. But it is too dark.');}else announce('Look for the key and follow the road.');}
