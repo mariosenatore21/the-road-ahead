@@ -70,13 +70,84 @@ video{width:100%;height:100%;display:block;background:#000;object-fit:contain;po
 .toast{position:absolute;bottom:15%;left:50%;transform:translateX(-50%);background:#0b2637ed;border:1px solid #b4e8c1;color:#e2ffe2;text-align:center;font-size:clamp(10px,1.5vw,15px);padding:9px 13px;white-space:nowrap;pointer-events:none}
 @media(max-width:600px){.shell{gap:9px}.brandmark{width:32px;height:32px}.brand small{display:none}.top{padding-bottom:3px}.iconbtn{padding:7px;font-size:11px;min-height:32px}.key{width:55px;height:46px}.key.jump{width:75px}.instructions{font-size:9px}.foot{font-size:9px}.panel{padding:10px 12px}.panel p{margin:7px auto;line-height:1.3}.panel h2{font-size:clamp(20px,5.3vw,34px)}.eyebrow{margin-bottom:5px}.primary{padding:8px 13px}.sub{margin-top:7px}.progress{font-size:10px}.gem{font-size:15px}}
 @media(max-width:390px){.brand h1{font-size:12px}.topactions{gap:4px}.hint{max-width:43%}.instructions{max-width:110px}.foot{font-size:8px}}
+
+/* Responsive game viewport and touch-first controls. */
+:root{--game-ratio:16/9}
+body{padding: max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));min-height:100svh}
+.shell{width:min(100%,1120px,calc(max(275px,100svh - 168px)*1.77778));gap:10px}
+.stage{aspect-ratio:var(--game-ratio);min-width:0}
+.controls,.controlgroup,.key{touch-action:none}
+.key{-webkit-touch-callout:none;user-select:none;min-height:48px}
+.key.jump{white-space:nowrap;letter-spacing:.025em}
+.touch-help{display:none}
+#fullscreen{font-size:18px;line-height:1;padding:7px 9px}
+@media (pointer:coarse){.desktop-help{display:none}.touch-help{display:inline}}
+@media (orientation:portrait) and (max-width:900px){
+ body{place-items:center;min-height:100svh}
+ .shell{width:min(100%,860px);gap:10px}
+ .top{padding:0 2px 3px;gap:7px}
+ .topactions{gap:5px}
+ .brand{gap:7px}
+ .brand h1{font-size:clamp(12px,3.8vw,22px)}
+ .brandmark{width:32px;height:32px;flex-shrink:0}
+ .brand small{display:none}
+ .iconbtn{min-height:36px;padding:7px 9px}
+ .stage{box-shadow:0 0 0 3px #0a1823,0 12px 30px #0007}
+ .hud{left:3%;right:3%;top:3%;flex-direction:column;align-items:flex-start;gap:4px}
+ .place,.hint{max-width:100%;font-size:clamp(10px,2.7vw,15px);padding:5px 8px;white-space:normal;text-align:left}
+ .hint{max-width:88%;text-shadow:1px 1px #173247}
+ .panel,.holiday{width:min(94%,440px);padding:clamp(14px,4vw,25px)}
+ .panel h2,.holiday h2{font-size:clamp(24px,6.6vw,48px)}
+ .panel p,.holiday p{font-size:clamp(12px,3.25vw,16px);line-height:1.45;margin:10px auto}
+ .primary{padding:13px 15px;min-height:44px;font-size:clamp(12px,3.4vw,15px)}
+ .sub{font-size:11px}
+ .gift{transform:none;margin:5px auto;scale:1.05}.gift:hover{transform:none}
+ .holiday .linkbutton{min-height:40px}
+ .final-destination .destination{font-size:clamp(38px,10vw,62px)}
+ .final-destination .year{font-size:clamp(26px,7vw,45px)}
+ .controls{display:grid;grid-template-columns:1.08fr 1fr;grid-template-areas:"movement action" "tip tip";gap:9px;align-items:stretch}
+ .controls .controlgroup:first-child{grid-area:movement}
+ .controls .controlgroup:last-child{grid-area:action}
+ .controls .instructions{grid-area:tip;max-width:none;text-align:center;padding:5px 0;font-size:11px}
+ .controlgroup{gap:8px;min-width:0}
+ .key{flex:1;width:auto;height:clamp(65px,10svh,86px);font-size:30px}
+ .key.jump{flex:1;width:100%;height:100%;font-size:clamp(14px,4vw,21px)}
+ .toast{font-size:11px;max-width:94%;white-space:normal;bottom:15%;text-align:center}
+}
+@media (orientation:landscape) and (max-height:530px){
+ body{padding:max(4px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));min-height:100svh}
+ .shell{--landscape-stage:min(calc((100svh - 53px)*1.77778),calc(100vw - 152px - env(safe-area-inset-left) - env(safe-area-inset-right)));width:100%;max-width:none;display:grid;grid-template-columns:minmax(56px,1fr) minmax(0,var(--landscape-stage)) minmax(56px,1fr);grid-template-areas:"header header header" "left scene right";gap:6px;align-items:center}
+ .top{grid-area:header;padding:0 3px 1px;gap:6px}
+ .brandmark{width:30px;height:30px;font-size:17px}
+ .brand h1{font-size:14px}.brand small{display:none}
+ .topactions{gap:6px}.iconbtn{min-height:31px;padding:5px 8px}
+ .stage{grid-area:scene;width:100%;align-self:center;box-shadow:0 0 0 3px #0a1823}
+ .controls{display:contents}
+ .controls .controlgroup:first-child{grid-area:left;display:flex;flex-direction:column;justify-self:stretch;align-items:center;gap:10px}
+ .controls .controlgroup:last-child{grid-area:right;display:flex;justify-self:stretch;justify-content:center}
+ .controls .instructions{display:none}
+ .controls .key{width:min(100%,88px);height:clamp(48px,23svh,88px);font-size:28px}
+ .controls .key.jump{height:clamp(68px,32svh,116px);width:min(100%,112px);font-size:clamp(11px,2vw,16px)}
+ .place,.hint{font-size:clamp(9px,1.3vw,12px);padding:4px 6px}
+ .panel,.holiday{width:min(94%,420px);padding:9px 14px}
+ .panel h2,.holiday h2{font-size:clamp(19px,4.3svh,34px)}
+ .panel p,.holiday p{font-size:clamp(10px,3svh,13px);line-height:1.35;margin:5px auto}
+ .panel .primary,.holiday .primary{padding:8px 12px;min-height:34px; font-size:11px}
+ .sub{margin-top:5px;font-size:9px}
+ .gift{scale:.82;margin:-3px auto -5px;transform:none}.gift:hover{transform:none}
+ .final-destination .destination{font-size:clamp(28px,10svh,48px)}
+ .final-destination .year{font-size:clamp(20px,7svh,34px)}
+ .final-destination .stars{font-size:12px}
+ .toast{max-width:94%;white-space:normal;font-size:10px}
+}
+
 </style>
 </head>
 <body>
 <main class="shell">
 <div class="top">
   <div class="brand"><div class="brandmark" aria-hidden="true">✦</div><div><h1>THE ROAD AHEAD</h1><small>A JOURNEY FOR TWO</small></div></div>
-  <div class="topactions"><div class="progress" aria-label="Lights collected"><span class="gem" id="gem0">✦</span><span class="gem" id="gem1">✦</span><span class="gem" id="gem2">✦</span><span id="counter">0/3</span></div><button class="iconbtn" id="sound" aria-label="Enable sound" aria-pressed="false">♪ OFF</button><button class="iconbtn hidden" id="pick" aria-label="Choose a local video">Video</button></div>
+  <div class="topactions"><div class="progress" aria-label="Lights collected"><span class="gem" id="gem0">✦</span><span class="gem" id="gem1">✦</span><span class="gem" id="gem2">✦</span><span id="counter">0/3</span></div><button class="iconbtn" id="sound" aria-label="Enable sound" aria-pressed="false">♪ OFF</button><button class="iconbtn hidden" id="fullscreen" aria-label="Enter full screen" title="Full screen">⛶</button><button class="iconbtn hidden" id="pick" aria-label="Choose a local video">Video</button></div>
 </div>
 <div class="stage">
   <canvas id="canvas" width="480" height="270" aria-label="A pixel-art journey with two travelers"></canvas>
@@ -119,7 +190,7 @@ video{width:100%;height:100%;display:block;background:#000;object-fit:contain;po
 </div>
 <div class="controls">
   <div class="controlgroup"><button class="key" id="left" aria-label="Walk left">◀</button><button class="key" id="right" aria-label="Walk right">▶</button></div>
-  <div class="instructions"><b>← →</b> move &nbsp;·&nbsp; <b>E / SPACE</b> action<br>or use the on-screen controls</div>
+  <div class="instructions"><span class="desktop-help"><b>← →</b> move &nbsp;·&nbsp; <b>E / SPACE</b> action</span><span class="touch-help">Hold an arrow to move · Tap the action button when prompted</span></div>
   <div class="controlgroup"><button class="key jump" id="jump" aria-label="Action">ACTION</button></div>
 </div>
 <div class="foot hidden"><span>NO DESTINATION REVEALED</span><span id="fileinfo">LOCAL VIDEO · OFFLINE</span></div>
@@ -130,7 +201,8 @@ video{width:100%;height:100%;display:block;background:#000;object-fit:contain;po
 /* Original offline game. Set DEFAULT_VIDEO to a relative local file (e.g. "surprise.mp4")
    or a data:video/mp4;base64,... URL to distribute a preconfigured copy. */
 const DEFAULT_VIDEO = "";
-const C=document.getElementById('canvas'),ctx=C.getContext('2d',{alpha:false}),W=C.width,H=C.height;
+const C=document.getElementById('canvas'),ctx=C.getContext('2d',{alpha:false});
+let W=C.width;const H=C.height;
 ctx.imageSmoothingEnabled=false;
 const $=id=>document.getElementById(id);
 const world=4150,ground=216,jeepAt=360,branchAt=920,barrierAt=1450,parkAt=1760;
@@ -151,7 +223,7 @@ function sky(){
  rect(0,150,W,70,mix('#e1e9c2','#354c60',t));
  // Pixel sun and moon
  if(t<.65){
-   let sx=381-camera*.028,sy=65+t*15;let r=19;
+   let sx=W*.82-camera*.028,sy=65+t*15;let r=19;
    for(let yy=-r;yy<=r;yy++){const span=Math.sqrt(r*r-yy*yy);rect(sx-span,sy+yy,span*2+1,1,mix('#fce0b7','#d7e4c8',t));}
  }
  if(t>.24){
@@ -322,7 +394,7 @@ function drawForest(){
  if(phase==='forest'){drawJeep(jeepAt,false,false);character(x-19,ground,1,.6);character(x,ground,0,0)}
  else drawJeep(x,headlights,true);
  // Drift of mist above the road.
- ctx.globalAlpha=.15;for(let i=0;i<16;i++){let px=((rnd(i+200)*560-clock*6)%560+560)%560-40;rect(px,177+rnd(i+120)*15,32+rnd(i+50)*45,2,'#9bafab')}ctx.globalAlpha=1;
+ ctx.globalAlpha=.15;for(let i=0;i<16;i++){let px=((rnd(i+200)*(W+80)-clock*6)%(W+80)+(W+80))%(W+80)-40;rect(px,177+rnd(i+120)*15,32+rnd(i+50)*45,2,'#9bafab')}ctx.globalAlpha=1;
 }
 function render(){
  if(phase!=='trail'){drawForest();return;}
@@ -371,7 +443,7 @@ function update(dt){
    $('hint').textContent=items.some(k=>!k.got&&k.y<180&&Math.abs(x-k.x)<65)?'Jump to reach the light ↑':count===3?'Follow the path to the house →':'Collect three lights';
    if(x>=3820){if(count===3){complete()}else if(toastTime<=0){announce('You still need '+(3-count)+' lights. Go back!')}}
   }
-  $('jump').textContent=actionLabel();
+  $('jump').textContent=actionLabel();$('jump').setAttribute('aria-label',actionLabel());
  }
  if(toastTime>0){toastTime-=dt;if(toastTime<=0)$('toast').classList.add('hidden')}
 }
@@ -415,6 +487,26 @@ function closeVideo(){const v=$('video');v.pause();v.classList.add('hidden');$('
 $('closevideo').onclick=closeVideo;
 window.addEventListener('pagehide',()=>{if(ownURL)URL.revokeObjectURL(videoURL)});
 if(DEFAULT_VIDEO){$('fileinfo').textContent='VIDEO READY ✓'}
+// The portrait view narrows the logical camera rather than stretching or cropping
+// the picture. World positions, physics and collected items remain unchanged.
+function fitViewport(){
+ const portrait=window.innerHeight>window.innerWidth&&window.innerWidth<=900;
+ const next=portrait?(window.innerWidth<=480?300:380):480;
+ if(next!==W){
+  W=next;C.width=W;C.height=H;ctx.imageSmoothingEnabled=false;
+  camera=clamp(x-W*.41,0,(phase==='trail'?world:parkAt+200)-W);
+ }
+ document.documentElement.style.setProperty('--game-ratio',W+' / '+H);
+}
+window.addEventListener('resize',fitViewport);
+window.addEventListener('orientationchange',fitViewport);
+fitViewport();
+const fullscreenButton=$('fullscreen');
+if(document.fullscreenEnabled&&document.documentElement.requestFullscreen){
+ fullscreenButton.classList.remove('hidden');
+ fullscreenButton.onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{});}catch{}};
+ document.addEventListener('fullscreenchange',()=>{fullscreenButton.setAttribute('aria-label',document.fullscreenElement?'Exit full screen':'Enter full screen');fullscreenButton.title=document.fullscreenElement?'Exit full screen':'Full screen';fitViewport()});
+}
 requestAnimationFrame(tick);
 </script>
 </body>
